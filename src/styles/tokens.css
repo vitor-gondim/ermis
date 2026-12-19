@@ -1,0 +1,85 @@
+/*
+ * Design tokens do Ermis.
+ * Valores baseados na seção 2.2 da spec. Itens marcados como "provisório"
+ * não existem na spec e foram definidos para completar a paleta.
+ * Contraste (WCAG) medido: textos >= 4.5:1 em ambos os temas.
+ *
+ * Como funciona: os componentes usam nomes semânticos (bg-surface, text-fg).
+ * O tema muda só os valores das variáveis, via [data-theme] no <html>.
+ */
+
+:root,
+[data-theme='dark'] {
+  color-scheme: dark;
+  --canvas: #0b0f14;
+  --surface: #151b23;
+  --raised: #1d2530;
+  --line: #252d38;
+  --fg: #f1f3f5;
+  --muted: #929ba8;
+  --accent: #b9dce8;
+  --on-accent: #0b0f14;
+  --ring: #b9dce8;
+  /* provisório */
+  --success: #5bc48a;
+  --warning: #e5b454;
+  --danger: #f0707a;
+  --offline: #6b7480;
+}
+
+[data-theme='light'] {
+  color-scheme: light;
+  --canvas: #f4f5f1;
+  --surface: #ffffff;
+  --raised: #e3e7e9;
+  --line: #d3d9dc; /* provisório */
+  --fg: #252c32;
+  --muted: #5b6670; /* provisório */
+  --accent: #a9cfc2;
+  --on-accent: #16312a; /* provisório */
+  --ring: #3f7f6c; /* provisório */
+  --success: #1f7a4d;
+  --warning: #8a5a00;
+  --danger: #b3261e;
+  --offline: #7d8791;
+}
+
+/* Expõe as variáveis como utilitários do Tailwind: bg-canvas, text-fg, border-line... */
+@theme inline {
+  --color-canvas: var(--canvas);
+  --color-surface: var(--surface);
+  --color-raised: var(--raised);
+  --color-line: var(--line);
+  --color-fg: var(--fg);
+  --color-muted: var(--muted);
+  --color-accent: var(--accent);
+  --color-on-accent: var(--on-accent);
+  --color-ring: var(--ring);
+  --color-success: var(--success);
+  --color-warning: var(--warning);
+  --color-danger: var(--danger);
+  --color-offline: var(--offline);
+
+  --font-sans: 'Inter Variable', ui-sans-serif, system-ui, 'Segoe UI', Roboto, sans-serif;
+  --font-mono: ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
+
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+}
+
+:root {
+  --duration-fast: 120ms;
+  --duration-base: 180ms;
+}
+
+/* Spec 11.3: oferecer menos movimento. Respeita a preferência do sistema. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

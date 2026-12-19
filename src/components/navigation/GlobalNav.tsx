@@ -1,0 +1,61 @@
+import { House, LayoutGrid, MessageCircle, Moon, Sun } from 'lucide-react'
+import { NavLink } from 'react-router'
+import { useTheme } from '../../app/providers/ThemeProvider'
+import { mockMe } from '../../app/mocks/mockData'
+import { cn } from '../../utils/cn'
+import { LogoMark } from '../shared/LogoMark'
+import { Avatar } from '../ui/Avatar'
+import { IconButton } from '../ui/IconButton'
+
+// Spec 2.6: no MVP só Home, Messages e Spaces. Focus (P1) e Discover (em aberto) ficam de fora.
+const items = [
+  { to: '/', label: 'Home', icon: House, end: true },
+  { to: '/messages', label: 'Messages', icon: MessageCircle, end: false },
+  { to: '/spaces', label: 'Spaces', icon: LayoutGrid, end: false },
+]
+
+export function GlobalNav() {
+  const { theme, toggleTheme } = useTheme()
+
+  return (
+    <nav
+      aria-label="Navegação principal"
+      className={cn(
+        'flex shrink-0 items-center gap-1 border-line bg-surface p-2',
+        // Telas pequenas: barra inferior. A partir de md: coluna lateral.
+        'order-last w-full justify-around border-t',
+        'md:order-first md:w-16 md:flex-col md:justify-start md:gap-2 md:border-t-0 md:border-r md:py-3',
+      )}
+    >
+      <LogoMark className="hidden size-8 text-ring md:mb-2 md:block" />
+
+      {items.map(({ to, label, icon: Icon, end }) => (
+        <NavLink
+          key={to}
+          to={to}
+          end={end}
+          aria-label={label}
+          title={label}
+          className={({ isActive }) =>
+            cn(
+              'flex size-10 items-center justify-center rounded-lg text-muted',
+              'transition-colors duration-(--duration-fast) hover:bg-raised hover:text-fg',
+              isActive && 'bg-raised text-fg',
+            )
+          }
+        >
+          <Icon className="size-5" aria-hidden="true" />
+        </NavLink>
+      ))}
+
+      <div className="flex items-center gap-2 md:mt-auto md:flex-col">
+        <IconButton
+          aria-label={theme === 'dark' ? 'Mudar para tema claro' : 'Mudar para tema escuro'}
+          icon={theme === 'dark' ? <Sun /> : <Moon />}
+          onClick={toggleTheme}
+        />
+        <Avatar name={mockMe.name} status={mockMe.status} size="sm" />
+      </div>
+    </nav>
+  )
+}

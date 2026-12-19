@@ -1,0 +1,1 @@
+import{n as e,o as t}from"./index-07T-FNrh.js";import{t as n}from"./EmptyState-BEyCLioO.js";var r=e();function i(){return r.jsx(n,{icon:r.jsx(t,{}),title:`Nenhuma conversa selecionada`,description:`As conversas individuais e em grupo chegam na Fase 04. Por enquanto, esta é só a estrutura da tela.`})}export{i as default};

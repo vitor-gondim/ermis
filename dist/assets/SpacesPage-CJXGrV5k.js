@@ -1,0 +1,1 @@
+import{n as e,s as t}from"./index-07T-FNrh.js";import{t as n}from"./EmptyState-BEyCLioO.js";var r=e();function i(){return r.jsx(n,{icon:r.jsx(t,{}),title:`Nenhum Space selecionado`,description:`Comunidades, canais e cargos chegam na Fase 05. Por enquanto, esta é só a estrutura da tela.`})}export{i as default};
