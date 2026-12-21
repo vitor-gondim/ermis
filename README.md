@@ -14,8 +14,12 @@ Especificação completa: `docs/ERMIS_MASTER_SPEC.md`. Progresso e decisões: `d
 
 ```bash
 npm install
-npm run dev      # abre em http://localhost:5173
+cp .env.example .env.local   # preencha com as chaves do seu Supabase (veja o runbook)
+npm run dev                  # abre em http://localhost:5173
 ```
+
+Sem o `.env.local`, o app mostra uma tela explicando o que falta.
+Configuração do Supabase: `docs/runbooks/supabase-setup.md`.
 
 ## Comandos
 
@@ -32,5 +36,6 @@ Em desenvolvimento, a vitrine do design system fica em `/design-system`.
 
 ## Estado
 
-Fase 01 (Fundação) concluída: design system base e App Shell com dados fictícios.
-Ainda não há login, banco de dados ou dados reais.
+Fase 01 (Fundação) concluída. Fase 02A (Identity: cadastro, login, recuperação de senha, perfil base)
+implementada e testada em automático; falta validar contra um Supabase real.
+Amigos e Spaces na tela ainda são dados fictícios.

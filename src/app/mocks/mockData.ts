@@ -1,7 +1,7 @@
 /*
  * DADOS FICTÍCIOS (MOCK) — existem só para montar o visual da Fase 01.
- * Serão removidos quando as fases de Identity, Social, Communication e Spaces
- * trouxerem dados reais. Nada aqui vem de um banco ou de uma API.
+ * O usuário logado já é real (Fase 02). Amigos e Spaces abaixo serão removidos quando as fases
+ * Social e Spaces trouxerem dados reais. Nada aqui vem de um banco ou de uma API.
  */
 import type { PresenceStatus } from '../../components/ui/Avatar'
 
@@ -17,8 +17,6 @@ export interface MockSpace {
   name: string
   channels: string[]
 }
-
-export const mockMe: MockPerson = { id: 'me', name: 'Você', status: 'online' }
 
 export const mockFriends: MockPerson[] = [
   { id: 'f1', name: 'Ana Souza', status: 'online', activity: 'Estudando' },

@@ -1,29 +1,26 @@
-import { render, screen } from '@testing-library/react'
+import { screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { MemoryRouter } from 'react-router'
-import { beforeEach, describe, expect, it } from 'vitest'
-import { App } from './App'
-import { ThemeProvider } from './providers/ThemeProvider'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { fakeSession, resetFake } from '../test/fakeSupabase'
+import { renderApp } from '../test/renderApp'
 
-function renderApp(path = '/') {
-  return render(
-    <ThemeProvider>
-      <MemoryRouter initialEntries={[path]}>
-        <App />
-      </MemoryRouter>
-    </ThemeProvider>,
-  )
-}
+vi.mock(
+  '../services/supabase/client',
+  async () => (await import('../test/fakeSupabase')).fakeClientModule,
+)
 
-describe('App shell', () => {
+describe('App shell (usuário logado)', () => {
   beforeEach(() => {
     document.documentElement.dataset.theme = 'dark'
     localStorage.clear()
+    resetFake({ session: fakeSession() })
   })
 
   it('mostra só Home, Messages e Spaces na navegação (escopo do MVP)', async () => {
     renderApp()
-    expect(screen.getByRole('navigation', { name: 'Navegação principal' })).toBeInTheDocument()
+    expect(
+      await screen.findByRole('navigation', { name: 'Navegação principal' }),
+    ).toBeInTheDocument()
     expect(await screen.findByRole('heading', { name: /Olá/ })).toBeInTheDocument()
     expect(screen.getByRole('link', { name: 'Home' })).toBeInTheDocument()
     expect(screen.getByRole('link', { name: 'Messages' })).toBeInTheDocument()
@@ -32,9 +29,14 @@ describe('App shell', () => {
     expect(screen.queryByRole('link', { name: 'Discover' })).not.toBeInTheDocument()
   })
 
+  it('cumprimenta o usuário pelo nome do perfil real', async () => {
+    renderApp()
+    expect(await screen.findByRole('heading', { name: 'Olá, Alice' })).toBeInTheDocument()
+  })
+
   it('navega entre as páginas', async () => {
     renderApp()
-    await userEvent.click(screen.getByRole('link', { name: 'Messages' }))
+    await userEvent.click(await screen.findByRole('link', { name: 'Messages' }))
     expect(await screen.findByText('Nenhuma conversa selecionada')).toBeInTheDocument()
     await userEvent.click(screen.getByRole('link', { name: 'Spaces' }))
     expect(await screen.findByText('Nenhum Space selecionado')).toBeInTheDocument()
@@ -58,7 +60,7 @@ describe('App shell', () => {
 
   it('alterna o tema e guarda a escolha', async () => {
     renderApp()
-    await userEvent.click(screen.getByRole('button', { name: 'Mudar para tema claro' }))
+    await userEvent.click(await screen.findByRole('button', { name: 'Mudar para tema claro' }))
     expect(document.documentElement.dataset.theme).toBe('light')
     expect(localStorage.getItem('ermis-theme')).toBe('light')
     expect(screen.getByRole('button', { name: 'Mudar para tema escuro' })).toBeInTheDocument()

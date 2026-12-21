@@ -1,5 +1,6 @@
 import { Avatar } from '../../components/ui/Avatar'
-import { mockFriends, mockMe, mockSpaces } from '../mocks/mockData'
+import { useAuth } from '../../modules/identity'
+import { mockFriends, mockSpaces } from '../mocks/mockData'
 
 function Card({ title, children }: { title: string; children: React.ReactNode }) {
   return (
@@ -12,14 +13,17 @@ function Card({ title, children }: { title: string; children: React.ReactNode })
 
 /** Home / Your Overview (spec 2.7), versão curta. Todos os dados são de exemplo. */
 export default function HomePage() {
+  const { profile } = useAuth()
   const online = mockFriends.filter((f) => f.status !== 'offline')
 
   return (
     <div className="mx-auto flex max-w-3xl flex-col gap-4 p-6">
       <div>
-        <h1 className="text-2xl font-semibold">Olá, {mockMe.name}</h1>
+        <h1 className="text-2xl font-semibold">
+          {profile ? `Olá, ${profile.display_name}` : 'Olá'}
+        </h1>
         <p className="text-sm text-muted">
-          Esta é uma visão de exemplo. Os dados ainda são fictícios.
+          Seu perfil é real. Amigos e Spaces abaixo ainda são exemplos fictícios.
         </p>
       </div>
 

@@ -1,7 +1,7 @@
-import { House, LayoutGrid, MessageCircle, Moon, Sun } from 'lucide-react'
+import { House, LayoutGrid, LogOut, MessageCircle, Moon, Sun } from 'lucide-react'
 import { NavLink } from 'react-router'
 import { useTheme } from '../../app/providers/ThemeProvider'
-import { mockMe } from '../../app/mocks/mockData'
+import { signOut, useAuth } from '../../modules/identity'
 import { cn } from '../../utils/cn'
 import { LogoMark } from '../shared/LogoMark'
 import { Avatar } from '../ui/Avatar'
@@ -16,6 +16,8 @@ const items = [
 
 export function GlobalNav() {
   const { theme, toggleTheme } = useTheme()
+  const { user, profile } = useAuth()
+  const displayName = profile?.display_name ?? user?.email ?? '?'
 
   return (
     <nav
@@ -54,7 +56,16 @@ export function GlobalNav() {
           icon={theme === 'dark' ? <Sun /> : <Moon />}
           onClick={toggleTheme}
         />
-        <Avatar name={mockMe.name} status={mockMe.status} size="sm" />
+        {/* Sem indicador de presença: presença real só chega com o módulo Realtime. */}
+        <span title={profile ? `${profile.display_name} (@${profile.username})` : displayName}>
+          <Avatar name={displayName} size="sm" />
+        </span>
+        <IconButton
+          aria-label="Sair"
+          icon={<LogOut />}
+          // Ao sair, a sessão some e <RequireAuth> leva para /login.
+          onClick={() => void signOut()}
+        />
       </div>
     </nav>
   )

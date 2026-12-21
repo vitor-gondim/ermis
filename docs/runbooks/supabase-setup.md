@@ -1,0 +1,57 @@
+# Configurar o Supabase de desenvolvimento (Fase 02)
+
+Você só faz isto uma vez. Use um projeto SÓ de desenvolvimento (spec 7.7): nunca o de produção.
+
+## 1. Criar o projeto
+
+1. Entre em https://supabase.com, crie uma conta e clique em **New project**.
+2. Escolha nome (ex.: `ermis-dev`), senha do banco (guarde-a) e a região mais próxima.
+
+## 2. Aplicar a migration
+
+1. No painel, abra **SQL Editor** > **New query**.
+2. Cole TODO o conteúdo de `supabase/migrations/20261219000000_identity_profiles.sql` e clique em **Run**.
+3. Esperado: "Success. No rows returned". Se der erro, copie a mensagem inteira e me envie.
+4. Confira em **Table Editor**: a tabela `profiles` existe e mostra o ícone de RLS ativado.
+
+Não rode `supabase/tests/local_stub.sql` no Supabase. Ele é só para um Postgres local de teste.
+
+## 3. Configurar o Auth
+
+Em **Authentication**:
+
+- **Providers > Email**: mantenha ligado, com **Confirm email** ligado (IDN-004).
+- **URL Configuration**:
+  - Site URL: `http://localhost:5173`
+  - Redirect URLs: adicione `http://localhost:5173/**`
+    Sem isto, os links dos e-mails (confirmação e recuperação) não voltam para o app.
+
+Observação: o e-mail embutido do Supabase tem limite baixo de envios por hora. Se aparecer
+"Muitas tentativas" durante os testes, aguarde ou use poucos cadastros.
+
+## 4. Chaves no projeto
+
+1. No painel, clique em **Connect** (ou **Project Settings > API Keys**) e copie a **Project URL**
+   e a chave **publishable** (começa com `sb_publishable_`).
+2. Na raiz do projeto: `cp .env.example .env.local` e preencha os dois valores.
+3. NUNCA use a chave `secret` / `service_role` aqui. O `.env.local` já é ignorado pelo Git.
+4. Rode `npm run dev` (reinicie se já estava rodando).
+
+## 5. Checklist manual (marque o que funcionou)
+
+- [ ] `/` sem login leva a `/login`.
+- [ ] Cadastro com dados válidos mostra "Confirme seu e-mail" e o e-mail chega.
+- [ ] Clicar no link do e-mail confirma a conta e você entra no app.
+- [ ] Em **Table Editor > profiles** existe a linha, com username em minúsculas.
+- [ ] Segundo cadastro com o MESMO username (outro e-mail) é recusado com mensagem clara.
+- [ ] Login com senha errada mostra "E-mail ou senha incorretos."
+- [ ] Login correto mostra "Olá, <seu nome>" na Home.
+- [ ] Sair leva a `/login`, e voltar a `/` pede login de novo.
+- [ ] "Esqueci minha senha": o e-mail chega, o link abre `/reset-password` e a nova senha funciona.
+- [ ] Abrir o link de recuperação uma segunda vez mostra "Link inválido".
+
+## 6. Teste de isolamento (RLS) com duas contas
+
+Cadastre duas contas (A e B). Logado como A, abra o console do navegador e confirme que A só
+enxerga o próprio perfil. Os testes SQL automáticos já cobrem isso num Postgres local, mas
+confirmar no Supabase real é a prova final.
