@@ -37,5 +37,6 @@ Em desenvolvimento, a vitrine do design system fica em `/design-system`.
 ## Estado
 
 Fase 01 (Fundação) concluída. Fase 02A (Identity: cadastro, login, recuperação de senha, perfil base)
-implementada e testada em automático; falta validar contra um Supabase real.
+Fase 02B (Configurações: nome, foto, status, privacidade) também implementada e testada em automático;
+falta validar contra um Supabase real. Problemas comuns: `docs/GUIA_RAPIDO.md`.
 Amigos e Spaces na tela ainda são dados fictícios.

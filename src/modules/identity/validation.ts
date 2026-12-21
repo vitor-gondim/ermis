@@ -43,3 +43,23 @@ export function validateDisplayName(value: string): string | null {
   }
   return null
 }
+
+/** Nome de exibição na tela de Configurações: aqui ele não pode ficar vazio. */
+export function validateRequiredDisplayName(value: string): string | null {
+  if (value.trim().length === 0) return 'Informe um nome de exibição.'
+  return validateDisplayName(value)
+}
+
+export const AVATAR_MAX_BYTES = 2 * 1024 * 1024
+export const AVATAR_TYPES: Record<string, string> = {
+  'image/jpeg': 'jpg',
+  'image/png': 'png',
+  'image/webp': 'webp',
+}
+
+/** Confere tipo e tamanho da foto antes de enviar. O bucket repete essas regras no servidor. */
+export function validateAvatarFile(file: { type: string; size: number }): string | null {
+  if (!(file.type in AVATAR_TYPES)) return 'Use uma imagem JPG, PNG ou WebP.'
+  if (file.size > AVATAR_MAX_BYTES) return 'A imagem pode ter no máximo 2 MB.'
+  return null
+}

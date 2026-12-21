@@ -3,7 +3,7 @@ import type { ReactNode } from 'react'
 
 export type Theme = 'dark' | 'light'
 
-const STORAGE_KEY = 'ermis-theme'
+const STORAGE_KEY = 'ermis-theme-v2'
 
 interface ThemeContextValue {
   theme: Theme

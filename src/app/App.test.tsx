@@ -62,7 +62,7 @@ describe('App shell (usuário logado)', () => {
     renderApp()
     await userEvent.click(await screen.findByRole('button', { name: 'Mudar para tema claro' }))
     expect(document.documentElement.dataset.theme).toBe('light')
-    expect(localStorage.getItem('ermis-theme')).toBe('light')
+    expect(localStorage.getItem('ermis-theme-v2')).toBe('light')
     expect(screen.getByRole('button', { name: 'Mudar para tema escuro' })).toBeInTheDocument()
   })
 })

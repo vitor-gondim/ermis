@@ -11,6 +11,8 @@ export interface AuthContextValue {
   /** null enquanto carrega ou se o perfil não foi encontrado. */
   profile: Profile | null
   profileLoading: boolean
+  /** Atualiza o perfil em memória depois de salvar (assim o menu e a Home mudam na hora). */
+  applyProfile: (profile: Profile) => void
 }
 
 export const AuthContext = createContext<AuthContextValue | null>(null)

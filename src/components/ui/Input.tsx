@@ -26,7 +26,7 @@ export function Input({ label, error, hint, id, className, ...props }: InputProp
           'h-9 rounded-md border bg-surface px-3 text-sm text-fg placeholder:text-muted',
           'transition-colors duration-(--duration-fast)',
           'disabled:cursor-not-allowed disabled:opacity-50',
-          error ? 'border-danger' : 'border-line hover:border-muted',
+          error ? 'border-danger' : 'border-line hover:border-muted focus-visible:border-ring',
           className,
         )}
         {...props}

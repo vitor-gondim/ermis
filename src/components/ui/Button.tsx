@@ -13,7 +13,9 @@ export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
 }
 
 const variants: Record<Variant, string> = {
-  primary: 'bg-accent text-on-accent hover:brightness-95 active:brightness-90',
+  // O anel fino dá contorno ao botão também no tema claro, onde o acento é próximo do fundo.
+  primary:
+    'bg-accent text-on-accent shadow-sm ring-1 ring-inset ring-black/10 hover:brightness-95 active:brightness-90',
   secondary: 'bg-raised text-fg hover:brightness-95 active:brightness-90 border border-line',
   ghost: 'bg-transparent text-fg hover:bg-raised',
   danger: 'bg-danger text-canvas hover:brightness-95 active:brightness-90',
@@ -41,7 +43,8 @@ export function Button({
       aria-busy={loading || undefined}
       className={cn(
         'inline-flex items-center justify-center rounded-md font-medium',
-        'transition-[filter,background-color] duration-(--duration-fast)',
+        'transition-[filter,background-color,transform] duration-(--duration-fast)',
+        'active:scale-[0.98]',
         'disabled:cursor-not-allowed disabled:opacity-50',
         variants[variant],
         sizes[size],

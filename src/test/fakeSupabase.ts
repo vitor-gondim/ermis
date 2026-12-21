@@ -58,19 +58,68 @@ const auth = {
   updateUser: vi.fn(),
 }
 
-const query = {
-  select: () => query,
-  eq: () => query,
-  maybeSingle: async () => ({ data: state.profile, error: null }),
+/** Última gravação feita pelo app, para os testes conferirem o que foi enviado. */
+export const writes: { table: string; patch: Record<string, unknown> }[] = []
+
+export const defaultSettings = { presence_status: 'online', presence_visibility: 'friends' }
+const tables: Record<string, Record<string, unknown> | null> = {}
+export const failNext = { write: false, upload: false }
+
+function builder(table: string) {
+  let patch: Record<string, unknown> | null = null
+  const q = {
+    select: () => q,
+    eq: () => q,
+    update: (p: Record<string, unknown>) => {
+      patch = p
+      return q
+    },
+    maybeSingle: async () => {
+      if (patch) {
+        if (failNext.write) {
+          failNext.write = false
+          return { data: null, error: { message: 'falhou' } }
+        }
+        writes.push({ table, patch })
+        tables[table] = { ...(tables[table] ?? {}), ...patch }
+      }
+      return { data: tables[table] ?? null, error: null }
+    },
+  }
+  return q
 }
 
-export const supabase = { auth, from: vi.fn(() => query) }
+export const storage = {
+  upload: vi.fn(),
+  remove: vi.fn(),
+  createSignedUrl: vi.fn(),
+}
+
+export const supabase = {
+  auth,
+  from: vi.fn((table: string) => builder(table)),
+  storage: { from: vi.fn(() => storage) },
+}
 
 /** Volta tudo ao padrão. Chame em beforeEach. */
 export function resetFake({ session = null }: { session?: Session | null } = {}) {
   listeners.clear()
   state.session = session
   state.profile = session ? { ...defaultProfile } : null
+  writes.length = 0
+  failNext.write = false
+  failNext.upload = false
+  tables.profiles = state.profile
+  tables.user_settings = session ? { ...defaultSettings } : null
+  storage.upload
+    .mockReset()
+    .mockImplementation(async () =>
+      failNext.upload ? { data: null, error: { message: 'falhou' } } : { data: {}, error: null },
+    )
+  storage.remove.mockReset().mockResolvedValue({ data: [], error: null })
+  storage.createSignedUrl
+    .mockReset()
+    .mockResolvedValue({ data: { signedUrl: 'https://exemplo.test/foto.jpg' }, error: null })
 
   auth.getSession.mockReset().mockImplementation(async () => ({
     data: { session: state.session },

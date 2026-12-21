@@ -16,6 +16,17 @@ Você só faz isto uma vez. Use um projeto SÓ de desenvolvimento (spec 7.7): nu
 
 Não rode `supabase/tests/local_stub.sql` no Supabase. Ele é só para um Postgres local de teste.
 
+### 2.1 Fase 02B: mais duas migrations (rode NESTA ordem, uma de cada vez)
+
+Mesmo caminho do passo 2 (SQL Editor > New query > colar tudo > Run):
+
+1. `supabase/migrations/20261221000000_identity_user_settings.sql` (status e privacidade).
+2. `supabase/migrations/20261221000100_identity_avatars_storage.sql` (pasta das fotos).
+
+Esperado em cada uma: "Success". Depois, em **Table Editor** deve existir `user_settings` e em
+**Storage** o bucket `avatars` (privado). Quem já tinha conta ganha a linha de `user_settings` sozinho.
+Não rode `supabase/tests/local_stub_storage.sql` no Supabase.
+
 ## 3. Configurar o Auth
 
 Em **Authentication**:
@@ -49,6 +60,15 @@ Observação: o e-mail embutido do Supabase tem limite baixo de envios por hora.
 - [ ] Sair leva a `/login`, e voltar a `/` pede login de novo.
 - [ ] "Esqueci minha senha": o e-mail chega, o link abre `/reset-password` e a nova senha funciona.
 - [ ] Abrir o link de recuperação uma segunda vez mostra "Link inválido".
+
+### Checklist da 02B (tela Configurações)
+
+- [ ] Clicar no seu avatar (menu lateral) abre **Configurações**.
+- [ ] Trocar o nome e salvar: aparece "Nome salvo." e o nome muda também na Home.
+- [ ] Trocar a foto (JPG/PNG/WebP até 2 MB): a foto aparece em Configurações e no menu.
+- [ ] Um arquivo errado (ex.: PDF ou imagem maior que 2 MB) mostra erro e não envia.
+- [ ] Mudar status e privacidade: aparece "Salvo."; recarregar a página mantém a escolha.
+- [ ] Em **Storage > avatars** existe uma pasta com o seu ID e só a foto atual dentro.
 
 ## 6. Teste de isolamento (RLS) com duas contas
 

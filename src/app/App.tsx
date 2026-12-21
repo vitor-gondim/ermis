@@ -9,6 +9,7 @@ import { RequireAuth } from './routes/RequireAuth'
 const HomePage = lazy(() => import('./pages/HomePage'))
 const MessagesPage = lazy(() => import('./pages/MessagesPage'))
 const SpacesPage = lazy(() => import('./pages/SpacesPage'))
+const SettingsPage = lazy(() => import('../modules/identity/components/SettingsPage'))
 const NotFoundPage = lazy(() => import('./pages/NotFoundPage'))
 const LoginPage = lazy(() => import('../modules/identity/components/LoginPage'))
 const SignUpPage = lazy(() => import('../modules/identity/components/SignUpPage'))
@@ -37,6 +38,7 @@ export function App() {
             <Route index element={<HomePage />} />
             <Route path="messages" element={<MessagesPage />} />
             <Route path="spaces" element={<SpacesPage />} />
+            <Route path="settings" element={<SettingsPage />} />
             {DesignSystemPage && <Route path="design-system" element={<DesignSystemPage />} />}
             <Route path="*" element={<NotFoundPage />} />
           </Route>

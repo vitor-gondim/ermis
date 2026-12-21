@@ -1,7 +1,7 @@
 import { House, LayoutGrid, LogOut, MessageCircle, Moon, Sun } from 'lucide-react'
 import { NavLink } from 'react-router'
 import { useTheme } from '../../app/providers/ThemeProvider'
-import { signOut, useAuth } from '../../modules/identity'
+import { signOut, useAuth, useAvatarUrl } from '../../modules/identity'
 import { cn } from '../../utils/cn'
 import { LogoMark } from '../shared/LogoMark'
 import { Avatar } from '../ui/Avatar'
@@ -18,6 +18,7 @@ export function GlobalNav() {
   const { theme, toggleTheme } = useTheme()
   const { user, profile } = useAuth()
   const displayName = profile?.display_name ?? user?.email ?? '?'
+  const avatarUrl = useAvatarUrl(profile?.avatar_path)
 
   return (
     <nav
@@ -40,9 +41,11 @@ export function GlobalNav() {
           title={label}
           className={({ isActive }) =>
             cn(
-              'flex size-10 items-center justify-center rounded-lg text-muted',
+              'relative flex size-10 items-center justify-center rounded-lg text-muted',
               'transition-colors duration-(--duration-fast) hover:bg-raised hover:text-fg',
-              isActive && 'bg-raised text-fg',
+              // Barrinha de acento no item ativo (só na lateral, em telas médias ou maiores).
+              isActive &&
+                'bg-raised text-fg md:before:absolute md:before:top-2.5 md:before:bottom-2.5 md:before:-left-2 md:before:w-[3px] md:before:rounded-full md:before:bg-ring',
             )
           }
         >
@@ -57,9 +60,14 @@ export function GlobalNav() {
           onClick={toggleTheme}
         />
         {/* Sem indicador de presença: presença real só chega com o módulo Realtime. */}
-        <span title={profile ? `${profile.display_name} (@${profile.username})` : displayName}>
-          <Avatar name={displayName} size="sm" />
-        </span>
+        <NavLink
+          to="/settings"
+          aria-label="Configurações"
+          title={profile ? `${profile.display_name} (@${profile.username})` : displayName}
+          className="rounded-full"
+        >
+          <Avatar name={displayName} src={avatarUrl} size="sm" />
+        </NavLink>
         <IconButton
           aria-label="Sair"
           icon={<LogOut />}

@@ -1,9 +1,11 @@
 import { describe, expect, it } from 'vitest'
 import {
   normalizeUsername,
+  validateAvatarFile,
   validateDisplayName,
   validateEmail,
   validatePassword,
+  validateRequiredDisplayName,
   validateUsername,
 } from './validation'
 
@@ -53,5 +55,31 @@ describe('validateDisplayName', () => {
     expect(validateDisplayName('')).toBeNull()
     expect(validateDisplayName('a'.repeat(40))).toBeNull()
     expect(validateDisplayName('a'.repeat(41))).not.toBeNull()
+  })
+})
+
+describe('validateRequiredDisplayName', () => {
+  it('recusa vazio e só espaços', () => {
+    expect(validateRequiredDisplayName('')).not.toBeNull()
+    expect(validateRequiredDisplayName('   ')).not.toBeNull()
+  })
+  it('aceita 1 a 40 e recusa 41', () => {
+    expect(validateRequiredDisplayName('A')).toBeNull()
+    expect(validateRequiredDisplayName('a'.repeat(40))).toBeNull()
+    expect(validateRequiredDisplayName('a'.repeat(41))).not.toBeNull()
+  })
+})
+
+describe('validateAvatarFile', () => {
+  it('aceita jpg, png e webp até 2 MB', () => {
+    for (const type of ['image/jpeg', 'image/png', 'image/webp']) {
+      expect(validateAvatarFile({ type, size: 1000 })).toBeNull()
+    }
+    expect(validateAvatarFile({ type: 'image/png', size: 2 * 1024 * 1024 })).toBeNull()
+  })
+  it('recusa outros tipos e arquivos maiores que 2 MB', () => {
+    expect(validateAvatarFile({ type: 'image/gif', size: 10 })).not.toBeNull()
+    expect(validateAvatarFile({ type: 'application/pdf', size: 10 })).not.toBeNull()
+    expect(validateAvatarFile({ type: 'image/png', size: 2 * 1024 * 1024 + 1 })).not.toBeNull()
   })
 })

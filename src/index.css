@@ -16,6 +16,15 @@
     font-size: 14px;
     line-height: 1.5;
     -webkit-font-smoothing: antialiased;
+    /* Detalhes tipográficos do Inter: "a" de um andar só e ligaduras contextuais. */
+    font-feature-settings: 'cv11', 'calt';
+  }
+
+  /* Títulos levemente mais "fechados" dão aparência mais refinada. */
+  h1,
+  h2,
+  h3 {
+    letter-spacing: -0.01em;
   }
 
   /* Foco visível e consistente para navegação por teclado (spec 12.3) */
