@@ -9,6 +9,7 @@ import { RequireAuth } from './routes/RequireAuth'
 const HomePage = lazy(() => import('./pages/HomePage'))
 const MessagesPage = lazy(() => import('./pages/MessagesPage'))
 const SpacesPage = lazy(() => import('./pages/SpacesPage'))
+const SocialPage = lazy(() => import('../modules/social/components/SocialPage'))
 const SettingsPage = lazy(() => import('../modules/identity/components/SettingsPage'))
 const NotFoundPage = lazy(() => import('./pages/NotFoundPage'))
 const LoginPage = lazy(() => import('../modules/identity/components/LoginPage'))
@@ -22,22 +23,18 @@ export function App() {
   return (
     <Suspense fallback={<FullScreenLoading />}>
       <Routes>
-        {/* Só visitantes: quem já está logado é levado ao app. */}
         <Route element={<GuestOnly />}>
           <Route path="login" element={<LoginPage />} />
           <Route path="signup" element={<SignUpPage />} />
           <Route path="forgot-password" element={<ForgotPasswordPage />} />
         </Route>
-
-        {/* Destino do link do e-mail: a própria página decide se o link é válido. */}
         <Route path="reset-password" element={<ResetPasswordPage />} />
-
-        {/* Área logada. */}
         <Route element={<RequireAuth />}>
           <Route element={<AppShell />}>
             <Route index element={<HomePage />} />
             <Route path="messages" element={<MessagesPage />} />
             <Route path="spaces" element={<SpacesPage />} />
+            <Route path="friends" element={<SocialPage />} />
             <Route path="settings" element={<SettingsPage />} />
             {DesignSystemPage && <Route path="design-system" element={<DesignSystemPage />} />}
             <Route path="*" element={<NotFoundPage />} />

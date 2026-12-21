@@ -23,3 +23,36 @@ $$;
 
 grant usage on schema public to anon, authenticated, service_role;
 grant usage on schema auth to anon, authenticated, service_role;
+
+
+-- Supabase Realtime mínimo para testar policies e broadcasts privados da Fase 03.
+create schema realtime;
+create table realtime.messages (
+  id bigint generated always as identity primary key,
+  topic text not null,
+  extension text not null,
+  payload jsonb not null default '{}'::jsonb,
+  event text,
+  private boolean not null default true
+);
+alter table realtime.messages enable row level security;
+
+create function realtime.topic()
+returns text
+language sql stable
+as $$ select current_setting('realtime.topic', true) $$;
+
+create function realtime.send(payload jsonb, event text, topic text, private boolean default true)
+returns void
+language plpgsql
+security definer
+set search_path = ''
+as $$
+begin
+  insert into realtime.messages (topic, extension, payload, event, private)
+  values ($3, 'broadcast', $1, $2, $4);
+end;
+$$;
+
+grant usage on schema realtime to anon, authenticated, service_role;
+grant select, insert on realtime.messages to anon, authenticated, service_role;

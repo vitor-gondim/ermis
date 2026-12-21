@@ -75,3 +75,19 @@ Observação: o e-mail embutido do Supabase tem limite baixo de envios por hora.
 Cadastre duas contas (A e B). Logado como A, abra o console do navegador e confirme que A só
 enxerga o próprio perfil. Os testes SQL automáticos já cobrem isso num Postgres local, mas
 confirmar no Supabase real é a prova final.
+
+
+## 2.2 Fase 03: Social
+
+Depois das migrations da Identity (02A e 02B), rode no SQL Editor:
+
+1. `supabase/migrations/20261221000200_social.sql`.
+2. Confirme que existem as tabelas `friendships`, `blocks` e `social_friend_request_events`, todas com RLS ativado.
+3. Em **Realtime Settings**, desative **Allow public access to channels** para exigir autorização em todos os canais. A presença usa tópicos privados `ermis-presence:<user_id>` e um canal privado de eventos `ermis-social-updates`; a migration cria policies em `realtime.messages` para controlar publicação, leitura e reautorização. O app limita a 80 tópicos de pessoas por tela para manter folga abaixo do limite de canais por conexão. Essa configuração afeta todos os canais Realtime do projeto.
+4. As mudanças de amizade e de privacidade são notificadas por Broadcast privado do banco; não é necessário adicionar as tabelas sociais à publicação `supabase_realtime`.
+5. Faça os testes com duas contas reais: A pesquisa B, A envia pedido, B aceita, ambos veem a amizade; A bloqueia B e a amizade desaparece para os dois.
+6. Confirme que um usuário bloqueado não aparece na busca e que a presença respeita `everyone`, `friends`, `nobody` e o status `invisible`.
+
+A migration também permite que amigos aceitos leiam os avatares privados uns dos outros. O upload, substituição e exclusão continuam limitados à pasta do próprio usuário. O trigger envia somente o `user_id` no broadcast privado `social_state_changed`, sem expor status nem preferência de visibilidade.
+
+**Importante:** não rode `supabase/tests/local_stub.sql` nem os arquivos `supabase/tests/*.test.sql` no projeto hospedado. Os stubs e testes são exclusivos de Postgres local.

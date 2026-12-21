@@ -95,9 +95,36 @@ export const storage = {
   createSignedUrl: vi.fn(),
 }
 
+const rpc = vi.fn(async (name: string, _args?: Record<string, unknown>) => {
+  const empty: Record<string, unknown> = {
+    search_social_users: [],
+    get_social_friends: [],
+    get_social_requests: [],
+    get_social_blocks: [],
+  }
+  return { data: empty[name] ?? null, error: null }
+})
+
+function fakeChannel() {
+  const channel = {
+    on: vi.fn(() => channel),
+    subscribe: vi.fn((callback?: (status: string) => void) => {
+      callback?.('SUBSCRIBED')
+      return channel
+    }),
+    presenceState: vi.fn(() => ({})),
+    track: vi.fn().mockResolvedValue('ok'),
+    untrack: vi.fn().mockResolvedValue('ok'),
+  }
+  return channel
+}
+
 export const supabase = {
   auth,
   from: vi.fn((table: string) => builder(table)),
+  rpc,
+  channel: vi.fn(() => fakeChannel()),
+  removeChannel: vi.fn().mockResolvedValue('ok'),
   storage: { from: vi.fn(() => storage) },
 }
 
@@ -109,6 +136,17 @@ export function resetFake({ session = null }: { session?: Session | null } = {})
   writes.length = 0
   failNext.write = false
   failNext.upload = false
+  rpc.mockReset().mockImplementation(async (name: string, _args?: Record<string, unknown>) => {
+    const empty: Record<string, unknown> = {
+      search_social_users: [],
+      get_social_friends: [],
+      get_social_requests: [],
+      get_social_blocks: [],
+    }
+    return { data: empty[name] ?? null, error: null }
+  })
+  supabase.channel.mockClear()
+  supabase.removeChannel.mockClear()
   tables.profiles = state.profile
   tables.user_settings = session ? { ...defaultSettings } : null
   storage.upload

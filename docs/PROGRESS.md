@@ -1,7 +1,7 @@
 # Ermis — Registro de progresso
 
 Atualize este arquivo ao fim de cada etapa. Ele serve para retomar o trabalho em outra conversa ou com outra IA.
-Fonte de verdade do produto: `docs/ERMIS_MASTER_SPEC.md` (copie o arquivo para esta pasta).
+Fonte de verdade do produto: `docs/specs/ERMIS_MASTER_SPEC.md`.
 
 ## Estado atual
 
@@ -73,7 +73,7 @@ Verificado em 2026-12-19 (Node 22.23.5, ambiente de construção):
 - Botão primário no tema claro tem borda pouco contrastante com o cartão (o texto passa de 4,5:1). Ajustar no Design System se incomodar.
 - E-mail embutido do Supabase tem limite baixo de envios; para beta usar SMTP próprio (Resend, spec 7.6).
 - Sem rate limiting próprio ainda (só o do Supabase Auth). Previsto na Fase 08.
-- Sem CI (GitHub Actions) ainda.
+- GitHub Actions: workflow `.github/workflows/ci.yml` adicionado na Fase 03 para typecheck, lint, testes e build em push/PR.
 - Logotipo provisório; cores não definidas pela spec são nossas.
 - Em telas < 768px a sidebar contextual fica oculta (sem gaveta); painel de detalhes só a partir de 1024px.
 
@@ -87,7 +87,47 @@ Verificado em 2026-12-19 (Node 22.23.5, ambiente de construção):
 
 Veja `docs/GUIA_RAPIDO.md`.
 
-## Próximo passo
 
-1. Você: rodar as 2 migrations da 02B (runbook 2.1) e testar os checklists. Reportar qualquer erro com a mensagem completa.
-2. Depois: Fase 03 (Social: busca de usuários, amizades, bloqueios) com nova spec em `docs/specs/`.
+
+
+## Fase 03 — Social (implementação inicial em revisão)
+
+Entregue no código:
+- Busca de usuários por prefixo de username (mínimo 3 caracteres, máximo 20 resultados, campos públicos mínimos).
+- Solicitações recebidas/enviadas: enviar, aceitar, recusar e cancelar.
+- Remover amizade; bloquear/desbloquear. Bloquear remove relação e solicitações pendentes do par.
+- Lista de amigos real na Home e página Social com abas Amigos, Solicitações, Adicionar amigos e Bloqueados.
+- Presença temporária no canal privado `ermis-presence`, respeitando bloqueios, `presence_visibility` e status `invisible`.
+- Avatares privados acessíveis pelo dono e por amigos aceitos.
+- Migration `20261221000200_social.sql`, spec `docs/specs/social.md`, runbook atualizado e testes SQL locais.
+
+**Ainda pendente antes de considerar a Fase 03 concluída:**
+- Aplicar a migration Social no Supabase de desenvolvimento, depois das migrations 02A/02B.
+- Executar `supabase/tests/social.test.sql` num Postgres local preparado com os stubs e migrations na ordem documentada.
+- Executar `npx tsc -b`, `npm run lint`, `npm test` e `npm run build` num checkout local.
+- Validar manualmente com duas contas reais: pedidos, aceite/recusa, remoção, bloqueio, avatares e as quatro combinações de privacidade/presença.
+- Confirmar a autorização de canais privados no painel Supabase Realtime.
+
+Nenhum teste desta fase foi executado neste ambiente. A atualização do GitHub será feita após revisão do diff e checks disponíveis.
+
+
+## Fase 03 — Social (implementação inicial em revisão)
+
+Entregue no código:
+- Busca por prefixo de username (mínimo 3 caracteres, até 20 resultados e campos públicos mínimos).
+- Solicitações recebidas/enviadas: enviar, aceitar, recusar e cancelar.
+- Remover amizade; bloquear/desbloquear. Bloquear remove amizade e pedidos pendentes entre o par.
+- Lista real de amigos na Home e página Social com abas Amigos, Solicitações, Adicionar amigos e Bloqueados.
+- Presença efêmera em tópicos privados individuais do Supabase Realtime, com status online/ausente/ocupado e controles de privacidade.
+- Cada usuário publica somente no próprio tópico; helpers ficam no schema `private`; o app refaz a autorização após alterações de amizade, bloqueio ou preferências. A tela mantém até 80 tópicos de presença simultâneos.
+- Avatares privados acessíveis pelo dono e por amigos aceitos.
+- Migration `20261221000200_social.sql`, spec `docs/specs/social.md`, runbook e testes SQL locais; broadcast privado de reautorização de presença sem expor valores de privacidade.
+
+**Ainda pendente antes de considerar a Fase 03 concluída:**
+- Aplicar a migration Social no Supabase de desenvolvimento, depois das migrations 02A/02B.
+- Desativar **Allow public access to channels** em Realtime Settings para exigir canais privados.
+- Executar `supabase/tests/social.test.sql` num Postgres local preparado com stubs e migrations na ordem documentada.
+- Executar `npx tsc -b`, `npm run lint`, `npm test` e `npm run build` num checkout local.
+- Validar manualmente com duas contas: pedidos, aceite/recusa, remoção, bloqueio, avatares e as opções de privacidade/presença.
+
+Nenhum teste desta fase foi executado neste ambiente. Não marcar a fase como concluída antes da validação manual no Supabase de desenvolvimento.

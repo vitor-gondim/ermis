@@ -1,7 +1,8 @@
-import { Hash } from 'lucide-react'
-import { useLocation } from 'react-router'
-import { mockFriends, mockSpaces } from '../../app/mocks/mockData'
-import { Avatar } from '../ui/Avatar'
+import { Hash, Users } from 'lucide-react'
+import type { ReactNode } from 'react'
+import { NavLink, useLocation } from 'react-router'
+import { mockSpaces } from '../../app/mocks/mockData'
+import { cn } from '../../utils/cn'
 
 function SectionTitle({ children }: { children: string }) {
   return (
@@ -11,14 +12,32 @@ function SectionTitle({ children }: { children: string }) {
   )
 }
 
-/** Sidebar contextual (spec 2.5, área 2). O conteúdo muda conforme a seção atual. */
+function SidebarLink({ to, children }: { to: string; children: ReactNode }) {
+  return (
+    <NavLink
+      to={to}
+      className={({ isActive }) =>
+        cn(
+          'flex items-center gap-2 rounded-md px-2 py-2 text-sm text-muted transition-colors hover:bg-raised hover:text-fg',
+          isActive && 'bg-raised text-fg',
+        )
+      }
+    >
+      {children}
+    </NavLink>
+  )
+}
+
+/** Sidebar contextual: mantém navegação útil sem apresentar amizades ou conversas fictícias. */
 export function ContextSidebar() {
   const { pathname } = useLocation()
   const section = pathname.startsWith('/spaces')
     ? 'spaces'
     : pathname.startsWith('/messages')
       ? 'messages'
-      : 'home'
+      : pathname.startsWith('/friends')
+        ? 'social'
+        : 'home'
 
   return (
     <aside
@@ -27,18 +46,23 @@ export function ContextSidebar() {
     >
       {section === 'home' && (
         <>
-          <SectionTitle>Amigos</SectionTitle>
-          <FriendList />
+          <SectionTitle>Seu espaço</SectionTitle>
+          <SidebarLink to="/friends"><Users className="size-4" /> Encontrar amigos</SidebarLink>
         </>
       )}
-
+      {section === 'social' && (
+        <>
+          <SectionTitle>Social</SectionTitle>
+          <SidebarLink to="/friends"><Users className="size-4" /> Amigos e solicitações</SidebarLink>
+        </>
+      )}
       {section === 'messages' && (
         <>
-          <SectionTitle>Conversas (exemplo)</SectionTitle>
-          <FriendList />
+          <SectionTitle>Mensagens</SectionTitle>
+          <p className="px-2 py-2 text-xs text-muted">As conversas chegam na Fase 04.</p>
+          <SidebarLink to="/friends"><Users className="size-4" /> Encontrar amigos</SidebarLink>
         </>
       )}
-
       {section === 'spaces' && (
         <>
           <SectionTitle>Seus Spaces (exemplo)</SectionTitle>
@@ -47,10 +71,7 @@ export function ContextSidebar() {
               <p className="px-2 py-1 text-sm font-medium">{space.name}</p>
               <ul>
                 {space.channels.map((channel) => (
-                  <li
-                    key={channel}
-                    className="flex items-center gap-1.5 rounded-md px-2 py-1 text-sm text-muted"
-                  >
+                  <li key={channel} className="flex items-center gap-1.5 rounded-md px-2 py-1 text-sm text-muted">
                     <Hash className="size-4" aria-hidden="true" />
                     {channel}
                   </li>
@@ -61,21 +82,5 @@ export function ContextSidebar() {
         </>
       )}
     </aside>
-  )
-}
-
-function FriendList() {
-  return (
-    <ul>
-      {mockFriends.map((friend) => (
-        <li key={friend.id} className="flex items-center gap-2.5 rounded-md px-2 py-1.5">
-          <Avatar name={friend.name} status={friend.status} size="sm" />
-          <div className="min-w-0">
-            <p className="truncate text-sm">{friend.name}</p>
-            {friend.activity && <p className="truncate text-xs text-muted">{friend.activity}</p>}
-          </div>
-        </li>
-      ))}
-    </ul>
   )
 }
