@@ -37,7 +37,7 @@ describe('App shell (usuário logado)', () => {
   it('navega entre as páginas', async () => {
     renderApp()
     await userEvent.click(await screen.findByRole('link', { name: 'Messages' }))
-    expect(await screen.findByRole('heading', { name: 'Mensagens' })).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { name: 'Mensagens', level: 1 })).toBeInTheDocument()
     expect(await screen.findByText('Suas conversas começam com amigos')).toBeInTheDocument()
     await userEvent.click(screen.getByRole('link', { name: 'Spaces' }))
     expect(await screen.findByText('Nenhum Space selecionado')).toBeInTheDocument()
