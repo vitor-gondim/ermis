@@ -3,40 +3,45 @@
 Plataforma que combina comunicação social, experiência gamer e produtividade.
 _Connect. Create. Achieve._
 
-Especificação completa: `docs/ERMIS_MASTER_SPEC.md`. Progresso e decisões: `docs/PROGRESS.md`.
+Especificação: docs/specs/ERMIS_MASTER_SPEC.md.
+Progresso e decisões: docs/PROGRESS.md.
 
 ## Requisitos
 
-- Node.js 22.12+ ou 24 LTS (o Vite exige 20.19+ ou 22.12+)
+- Node.js 22.12+ (o CI usa Node 22)
 - Git
+- Docker Desktop com backend WSL 2 para executar Supabase localmente
+
+## Windows 11
+
+Siga docs/runbooks/windows-setup.md. O guia cobre Node, Git, VS Code, Docker Desktop, WSL 2, Supabase CLI, banco local e variáveis de ambiente.
 
 ## Como rodar
 
-```bash
-npm install
-cp .env.example .env.local   # preencha com as chaves do seu Supabase (veja o runbook)
-npm run dev                  # abre em http://localhost:5173
+Depois de configurar .env.local com o Supabase local ou um projeto hospedado de desenvolvimento:
+
+```powershell
+npm ci
+npm run dev
 ```
 
-Sem o `.env.local`, o app mostra uma tela explicando o que falta.
-Configuração do Supabase: `docs/runbooks/supabase-setup.md`.
+Abra http://localhost:5173. Sem variáveis válidas, o app mostra uma tela explicando o que falta.
+Configuração do Supabase: docs/runbooks/supabase-setup.md.
 
 ## Comandos
 
-| Comando              | O que faz                                          |
-| -------------------- | -------------------------------------------------- |
-| `npm run dev`        | Servidor de desenvolvimento                        |
-| `npm run build`      | Checa tipos e gera a versão de produção em `dist/` |
-| `npm run lint`       | Procura problemas no código (oxlint)               |
-| `npm test`           | Roda os testes uma vez                             |
-| `npm run test:watch` | Roda os testes e reexecuta ao salvar               |
-| `npm run format`     | Formata o código (Prettier)                        |
+| Comando | O que faz |
+| --- | --- |
+| npm run dev | Servidor de desenvolvimento |
+| npm run build | Checa tipos e gera a versão de produção em dist/ |
+| npm run lint | Procura problemas no código (oxlint) |
+| npm test | Testes de interface e serviços com Supabase falso |
+| npm run test:watch | Executa testes continuamente |
+| npm run format | Formata o código (Prettier) |
+| supabase start | Inicia Supabase local (Docker precisa estar aberto) |
+| supabase db reset | Recria somente o banco local e aplica migrations |
+| supabase stop | Para serviços locais sem apagar o banco |
 
-Em desenvolvimento, a vitrine do design system fica em `/design-system`.
+## Estado do produto
 
-## Estado
-
-Fase 01 (Fundação) concluída. Fase 02A (Identity: cadastro, login, recuperação de senha, perfil base)
-Fase 02B (Configurações: nome, foto, status, privacidade) também implementada e testada em automático;
-falta validar contra um Supabase real. Problemas comuns: `docs/GUIA_RAPIDO.md`.
-Amigos e Spaces na tela ainda são dados fictícios.
+Identity e Social têm fluxos e telas implementados no código; validação completa contra projeto Supabase hospedado ainda depende de configurar o projeto de desenvolvimento. Communication tem mensagens diretas persistentes, histórico, não lidas e Realtime implementados no código. Spaces ainda é uma estrutura inicial e não deve ser confundida com uma comunidade funcional.

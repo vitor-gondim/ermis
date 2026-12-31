@@ -13,6 +13,19 @@ jobs:
   verify:
     name: Typecheck, lint, tests and build
     runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: postgres
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d postgres"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -34,6 +47,29 @@ jobs:
 
       - name: Tests
         run: npm test
+
+      - name: Install PostgreSQL client
+        run: sudo apt-get update && sudo apt-get install --yes postgresql-client
+
+      - name: Apply migrations and test database security on PostgreSQL 16
+        env:
+          PGPASSWORD: postgres
+          PGHOST: 127.0.0.1
+          PGPORT: 5432
+          PGUSER: postgres
+          PGDATABASE: postgres
+        run: |
+          psql -v ON_ERROR_STOP=1 -f supabase/tests/local_stub.sql
+          psql -v ON_ERROR_STOP=1 -f supabase/tests/local_stub_storage.sql
+
+          for migration in supabase/migrations/*.sql; do
+            echo "Applying $migration"
+            psql -v ON_ERROR_STOP=1 -f "$migration"
+          done
+
+          psql -v ON_ERROR_STOP=1 -f supabase/tests/identity_profiles.test.sql
+          psql -v ON_ERROR_STOP=1 -f supabase/tests/social.test.sql
+          psql -v ON_ERROR_STOP=1 -f supabase/tests/communication.test.sql
 
       - name: Production build
         run: npm run build

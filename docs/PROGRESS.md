@@ -154,3 +154,14 @@ Entregue no código:
 - Confirmar revogação de acesso após remover amizade ou bloquear.
 
 **Não verificado neste commit:** migration hospedada, RLS no projeto real e Realtime com duas contas reais. O teste de interface usa Supabase falso e não substitui a validação manual.
+
+
+## Atualização técnica — inbox Realtime e testes de banco
+
+- A assinatura de mensagens usa um único canal privado por usuário (ermis-inbox:<user_id>); a RLS de public.messages continua filtrando os eventos por conversa.
+- A lista e os contadores de não lidas atualizam quando chega mensagem em qualquer conversa, não somente na conversa aberta.
+- Adicionado supabase/tests/communication.test.sql com testes SQL de deduplicação, envio, histórico, não lidas, isolamento, bloqueio e permissões.
+- O CI passou a iniciar PostgreSQL 16 descartável, aplicar os stubs e migrations e executar testes SQL de Identity, Social e Communication, além de typecheck, lint, testes de interface e build.
+- Adicionado docs/runbooks/windows-setup.md para configurar Node, Git, VS Code, Docker Desktop/WSL 2, Supabase CLI e ambiente local no Windows.
+- A organização Supabase conectada como ermis não retornou projetos nesta sessão. Não aplicar migrations hospedadas até identificar o projeto de desenvolvimento correto.
+- CI com PostgreSQL 16 genérico não substitui a homologação no Supabase hospedado com duas contas reais.

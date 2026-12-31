@@ -106,3 +106,12 @@ Depois de aplicar as migrations Identity (02A/02B) e Social (03), rode no SQL Ed
 7. Remova a amizade ou bloqueie e confirme que novas consultas ao histórico são negadas. Realtime mantém autorização cacheada pela duração da conexão; teste também após reconectar o canal.
 
 **Importante:** nunca aplique a migration no projeto de produção sem revisão e backup. Não rode os arquivos de teste/stub hospedados.
+
+
+## 2.4 Atualização de Communication — caixa de entrada privada
+
+A aplicação usa o tópico privado ermis-inbox:<user_id>, e não um tópico por conversa. A policy em realtime.messages permite a cada usuário conectar somente ao próprio tópico. Isso não dá acesso amplo ao conteúdo: cada evento de public.messages continua sujeito à RLS, que exige participação atual, amizade aceita e ausência de bloqueio.
+
+Para configurar: confirme public.messages na publicação supabase_realtime; deixe Allow public access to channels desativado; teste envio/recebimento com duas contas; confirme que uma terceira conta não recebe nem consulta mensagens; bloqueie/remova a amizade, reconecte os canais e confirme que novas consultas são negadas.
+
+Os testes communication.test.sql, identity_profiles.test.sql e social.test.sql usam transações e revertem os dados. Execute-os somente em Postgres local/de desenvolvimento. local_stub.sql e local_stub_storage.sql são exclusivos do PostgreSQL genérico do CI.

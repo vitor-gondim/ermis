@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import type { RealtimeChannel } from '@supabase/supabase-js'
 import { supabase } from '../../../services/supabase/client'
 import {
@@ -21,6 +21,11 @@ export function useMessages(userId: string | undefined) {
   const [sending, setSending] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [realtimeStatus, setRealtimeStatus] = useState<RealtimeConnectionStatus>('disconnected')
+  const activeConversationRef = useRef<string | null>(null)
+
+  useEffect(() => {
+    activeConversationRef.current = activeConversationId
+  }, [activeConversationId])
 
   const refreshConversations = useCallback(async () => {
     if (!userId) return
@@ -59,8 +64,10 @@ export function useMessages(userId: string | undefined) {
 
   const refreshActiveMessages = useCallback(async (conversationId: string) => {
     const next = await getDirectMessages(conversationId)
+    if (activeConversationRef.current !== conversationId) return
     setMessages(next)
     await markDirectConversationRead(conversationId)
+    if (activeConversationRef.current !== conversationId) return
     await refreshConversations()
   }, [refreshConversations])
 
@@ -85,20 +92,27 @@ export function useMessages(userId: string | undefined) {
       })
       .finally(() => active && setLoadingMessages(false))
 
-    const conversationChannel: RealtimeChannel = supabase
-      .channel('ermis-conversation:' + activeConversationId, { config: { private: true } })
+    // Um único canal privado por usuário mantém a caixa de entrada sincronizada.
+    // O RLS da tabela public.messages continua filtrando cada evento por conversa.
+    const inboxChannel: RealtimeChannel = supabase
+      .channel('ermis-inbox:' + userId, { config: { private: true } })
       .on(
         'postgres_changes',
         {
           event: 'INSERT',
           schema: 'public',
           table: 'messages',
-          filter: 'conversation_id=eq.' + activeConversationId,
         },
-        () => {
-          void refreshActiveMessages(activeConversationId).catch((err: unknown) => {
+        (event) => {
+          const inserted = event.new as { conversation_id?: string }
+          void refreshConversations().catch((err: unknown) => {
             if (active) setError(communicationErrorMessage(err))
           })
+          if (inserted.conversation_id === activeConversationId) {
+            void refreshActiveMessages(activeConversationId).catch((err: unknown) => {
+              if (active) setError(communicationErrorMessage(err))
+            })
+          }
         },
       )
       .subscribe((status) => {
@@ -109,8 +123,7 @@ export function useMessages(userId: string | undefined) {
         }
       })
 
-    // A migration Social publishes this private event on each participant's own topic
-    // when friendship or block state changes. Re-check authorization after that event.
+    // Mudanças de amizade/bloqueio pedem uma nova checagem de autorização.
     const socialChannel: RealtimeChannel = supabase
       .channel('ermis-social-updates', { config: { private: true } })
       .on('broadcast', { event: 'social_state_changed' }, (event) => {
@@ -130,7 +143,7 @@ export function useMessages(userId: string | undefined) {
 
     return () => {
       active = false
-      void supabase.removeChannel(conversationChannel)
+      void supabase.removeChannel(inboxChannel)
       void supabase.removeChannel(socialChannel)
     }
   }, [userId, activeConversationId, refreshActiveMessages, refreshConversations])

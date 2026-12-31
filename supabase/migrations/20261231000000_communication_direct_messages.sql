@@ -279,14 +279,11 @@ grant execute on function public.get_direct_messages(uuid, timestamptz, uuid, in
 grant execute on function public.send_direct_message(uuid, text) to authenticated;
 grant execute on function public.mark_direct_conversation_read(uuid) to authenticated;
 
--- Para Postgres Changes, a autorização do registro é aplicada pela RLS de public.messages.
--- O tópico privado exige que o usuário seja participante autorizado ao conectar.
-create policy "communication: join own authorized conversation channel"
+-- A assinatura da caixa de entrada é privada e limitada ao próprio usuário.
+-- A RLS de public.messages filtra individualmente quais eventos Postgres Changes ele recebe.
+create policy "communication: join only own inbox channel"
   on realtime.messages for select to authenticated
-  using (
-    realtime.topic() ~ '^ermis-conversation:[0-9a-fA-F-]{36}$'
-    and private.can_access_direct_conversation(split_part(realtime.topic(), ':', 2)::uuid)
-  );
+  using (realtime.topic() = 'ermis-inbox:' || (select auth.uid())::text);
 
 do $$
 begin
