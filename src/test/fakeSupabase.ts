@@ -101,6 +101,8 @@ const rpc = vi.fn(async (name: string, _args?: Record<string, unknown>) => {
     get_social_friends: [],
     get_social_requests: [],
     get_social_blocks: [],
+    get_my_conversations: [],
+    get_direct_messages: [],
   }
   return { data: empty[name] ?? null, error: null }
 })
@@ -142,6 +144,8 @@ export function resetFake({ session = null }: { session?: Session | null } = {})
       get_social_friends: [],
       get_social_requests: [],
       get_social_blocks: [],
+    get_my_conversations: [],
+    get_direct_messages: [],
     }
     return { data: empty[name] ?? null, error: null }
   })
